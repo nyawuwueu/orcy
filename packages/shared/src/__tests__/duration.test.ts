@@ -15,7 +15,21 @@ describe("parseDurationWindow", () => {
     expect(parseDurationWindow("7 fortnights", now)).toBeNull();
   });
 
+  it.each(["10000000000 days", "9999999999 weeks", "12345678901234567890123456 seconds"])(
+    "returns null when %s would put the start outside the Date range",
+    (input) => {
+      expect(parseDurationWindow(input, now)).toBeNull();
+    },
+  );
+
+  it("accepts the earliest representable Date but not a millisecond earlier", () => {
+    const window = "100000000 days";
+    expect(parseDurationWindow(window, new Date(0))).toBe("-271821-04-20T00:00:00.000Z");
+    expect(parseDurationWindow(window, new Date(-1))).toBeNull();
+  });
+
   it.each([
+    ["0 days", 0],
     ["7 days", 7 * 24 * 60 * 60_000],
     ["30 days", 30 * 24 * 60 * 60_000],
     ["90 days", 90 * 24 * 60 * 60_000],

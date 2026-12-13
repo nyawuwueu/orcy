@@ -2,8 +2,8 @@
  * Parses a human-readable duration string (e.g. `'7 days'`, `'30 days'`, `'90 days'`,
  * `'6h'`, `'45m'`, `'2w'`) into an ISO timestamp representing `now - duration`.
  *
- * Returns `null` for unparseable input so the caller can choose to skip the filter rather
- * than silently widen the window. Units are matched case-insensitively and tolerate the
+ * Returns `null` for unparseable input or a start outside the Date range so the caller
+ * can choose to skip the filter. Units are matched case-insensitively and tolerate the
  * singular/plural/abbreviated forms of each unit. Sub-millisecond (`ms`) is intentionally
  * NOT supported — the smallest unit is seconds.
  *
@@ -31,5 +31,6 @@ export function parseDurationWindow(
   else if (unit.startsWith("d")) ms = n * 24 * 60 * 60 * 1000;
   else if (unit.startsWith("w")) ms = n * 7 * 24 * 60 * 60 * 1000;
   else return null;
-  return new Date(now.getTime() - ms).toISOString();
+  const start = new Date(now.getTime() - ms);
+  return Number.isFinite(start.getTime()) ? start.toISOString() : null;
 }
